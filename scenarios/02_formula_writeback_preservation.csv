@@ -1,0 +1,5 @@
+Title,Start Date,Start Time,End Time,Duration_Label,Total_Shifts_Formula
+Piano Lesson - Maya,2026-12-21,09:00,"=C2+TIME(1,0,0)","=TEXT(D2-C2,""h:mm"")","=COUNTA(A$2:A$5)"
+Violin Lesson - Liam,2026-12-21,10:30,"=C3+TIME(0,45,0)","=TEXT(D3-C3,""h:mm"")","=COUNTA(A$2:A$5)"
+Cello Lesson - Noah,2026-12-22,13:00,"=C4+TIME(1,30,0)","=TEXT(D4-C4,""h:mm"")","=COUNTA(A$2:A$5)"
+Theory Group - Studio A,2026-12-22,15:00,"=C5+TIME(1,0,0)","=TEXT(D5-C5,""h:mm"")","=COUNTA(A$2:A$5)"

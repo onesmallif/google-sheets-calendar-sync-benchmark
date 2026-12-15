@@ -1,0 +1,4 @@
+Title,Start Date,Start Time,End Time,Repeat,Meet,Notes
+Weekly Staff Huddle,2026-12-21,09:00,09:30,Weekly x 10,Yes,Natural-language recurring + Google Meet link
+Biweekly Client Sync,2026-12-22,14:00,15:00,RRULE:FREQ=WEEKLY;INTERVAL=2;COUNT=6,Yes,Standard RFC 5545 RRULE; reschedule instance #2 in Calendar and re-sync
+Weekday Lab Support,2026-12-21,16:00,17:00,RRULE:FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR;UNTIL=20270115T235959Z,No,Weekday recurrence with UNTIL cap

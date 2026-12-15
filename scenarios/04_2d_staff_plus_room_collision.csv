@@ -1,0 +1,5 @@
+Title,Start Date,Start Time,End Time,Calendar,Room,Expected_Collision
+Piano 1:1 - Ms. Lin,2026-12-22,09:00,10:00,Ms. Lin,Room 302,Baseline booking in Room 302
+Violin 1:1 - Mr. Chen,2026-12-22,09:30,10:30,Mr. Chen,Room 302,INTENTIONAL_ROOM_COLLISION_WITH_ROW_2
+Guitar 1:1 - Ms. Lin,2026-12-22,09:15,10:15,Ms. Lin,Room 305,INTENTIONAL_CALENDAR_BUSY_COLLISION_WITH_ROW_2
+Drums 1:1 - Mr. Okafor,2026-12-22,10:30,11:30,Mr. Okafor,Room 302,No collision (adjacent boundary 10:30)

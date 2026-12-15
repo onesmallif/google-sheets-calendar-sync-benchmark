@@ -1,0 +1,4 @@
+Title,Start Date,Start Time,End Time,Room,Client_Email_Unmapped,Internal_Notes
+Pediatric Checkup - Family A,2026-12-23,09:00,09:45,Suite 2,parent-a@example.invalid,Do NOT map Client_Email_Unmapped — 0 invite emails must be sent
+Dental Cleaning - Patient B,2026-12-23,10:00,10:45,Suite 4,patient-b@example.invalid,Verify sendUpdates=none and server-side fields mask
+Tutoring Trial - Student C,2026-12-23,11:00,12:00,Room 101,guardian-c@example.invalid,Verify unmapped email never appears in Calendar attendees

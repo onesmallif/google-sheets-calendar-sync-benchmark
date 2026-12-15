@@ -1,0 +1,5 @@
+Title,Start Date,Start Time,End Time,Calendar,Published,Test_Action
+Shift A - Morning,2026-12-24,08:00,12:00,Ops Team,TRUE,Step 1: sync clean baseline
+Shift B - Midday,2026-12-24,12:00,16:00,Ops Team,TRUE,Step 2: shift time +2h by mistake then run 1-Click Undo
+Shift C - Evening,2026-12-24,16:00,20:00,Ops Team,TRUE,Step 2: delete row in Sheet to test bulk-delete protection + Undo
+Shift D - Unapproved Draft,2026-12-24,20:00,22:00,Ops Team,FALSE,Must remain excluded while Published=FALSE

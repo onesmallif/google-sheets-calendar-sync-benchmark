@@ -1,0 +1,5 @@
+Title,Start Date,Start Time,End Time,Time Zone,Date_Format_Note
+Berlin Keynote Prep,25/10/2026,02:30,03:30,Europe/Berlin,EU DST fall-back ambiguous fold (UTC+02:00 vs UTC+01:00)
+US Partner Kickoff,25/10/2026,09:00,10:00,America/New_York,Cross-timezone row inside Berlin-locale Sheet
+Outlook Alias Row,26/10/2026,11:00,12:00,Eastern Standard Time,Windows timezone alias compatibility test
+Tokyo Ops Sync,26/10/2026,18:00,19:00,Asia/Tokyo,No-DST IANA timezone check
