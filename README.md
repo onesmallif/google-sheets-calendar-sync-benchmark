@@ -83,7 +83,7 @@ python3 scripts/generate_50_calendar_stress.py --out /tmp/stress_50_calendars.cs
 
 - **Evaluation Protocol & PR Submission Rules**: See [docs/EVALUATION_RUBRIC.md](docs/EVALUATION_RUBRIC.md).
 - **Dated Pricing & Reference Appendix**: See [docs/PRICING_AND_LINKS_APPENDIX.md](docs/PRICING_AND_LINKS_APPENDIX.md).
-- **Ready-to-Use Roster CSV Templates** (Tutoring/Studio, Outpatient Clinic, Multi-TZ Agency/Field): See [templates/README.md](templates/README.md).
+- **Ready-to-Use Roster Templates (Google Sheets™ `/copy`, `.xlsx`, and CSV)** (Tutoring/Studio, Outpatient Clinic, Multi-TZ Agency/Field): See [templates/README.md](templates/README.md).
 
 ---
 
