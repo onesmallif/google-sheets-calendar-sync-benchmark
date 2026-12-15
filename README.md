@@ -36,7 +36,7 @@ Basic one-way copy scripts (`CalendarApp.createEvent`) work once, then fail on r
 
 Do **not** force Google Sheets + Calendar sync if you operate:
 - **Hourly retail / restaurant / hospitality shifts** needing mobile GPS punch-clocks, legal meal-break compliance, tip pooling, employee self-service shift swaps, or direct Gusto/QuickBooks payroll push → use **Deputy**, **Homebase**, **When I Work**, or **7shifts**.
-- **One-time static imports** (<50 events that will never be edited again) → Google Calendar's built-in CSV import or a local `.ics` converter (e.g., [tools.onesmallif.com/ics-splitter-converter](https://tools.onesmallif.com/ics-splitter-converter)) is sufficient.
+- **One-time static imports or quick offline checks** (<50 events that will never be edited again) → Google Calendar's built-in CSV import or free zero-upload browser tools running under `CSP: connect-src 'none'` ([ICS Splitter & CSV Converter](https://tools.onesmallif.com/ics-splitter-converter), [CSV to ICS RRULE Converter](https://tools.onesmallif.com/csv-to-ics-converter), or [Schedule Conflict Checker](https://tools.onesmallif.com/schedule-conflict-checker)) are sufficient.
 
 ---
 
