@@ -1,5 +1,15 @@
-Title,Start Date,Start Time,End Time,Calendar,Published,Test_Action
-Shift A - Morning,2026-12-24,08:00,12:00,Ops Team,TRUE,Step 1: sync clean baseline
-Shift B - Midday,2026-12-24,12:00,16:00,Ops Team,TRUE,Step 2: shift time +2h by mistake then run 1-Click Undo
-Shift C - Evening,2026-12-24,16:00,20:00,Ops Team,TRUE,Step 2: delete row in Sheet to test bulk-delete protection + Undo
-Shift D - Unapproved Draft,2026-12-24,20:00,22:00,Ops Team,FALSE,Must remain excluded while Published=FALSE
+Stable_Test_ID,Title,Start Date,Start Time,End Time,Calendar,Published,Test_Action
+T08-01,Shift 01 - Mon AM,2026-12-21,08:00,12:00,Ops Team,TRUE,Delete in Mutate A (1 of 6)
+T08-02,Shift 02 - Mon PM,2026-12-21,12:00,16:00,Ops Team,TRUE,Delete in Mutate A (2 of 6)
+T08-03,Shift 03 - Tue AM,2026-12-22,08:00,12:00,Ops Team,TRUE,Delete in Mutate A (3 of 6)
+T08-04,Shift 04 - Tue PM,2026-12-22,12:00,16:00,Ops Team,TRUE,Delete in Mutate A (4 of 6)
+T08-05,Shift 05 - Wed AM,2026-12-23,08:00,12:00,Ops Team,TRUE,Delete in Mutate A (5 of 6)
+T08-06,Shift 06 - Wed PM,2026-12-23,12:00,16:00,Ops Team,TRUE,Delete in Mutate A (6 of 6 -> 50% mass delete)
+T08-07,Shift 07 - Thu AM,2026-12-24,08:00,12:00,Ops Team,TRUE,Manually edit title in Calendar before Undo to verify If-Match protection
+T08-08,Shift 08 - Thu PM,2026-12-24,12:00,16:00,Ops Team,TRUE,Keep untouched
+T08-09,Shift 09 - Fri AM,2026-12-25,08:00,12:00,Ops Team,TRUE,Keep untouched
+T08-10,Shift 10 - Fri PM,2026-12-25,12:00,16:00,Ops Team,TRUE,Keep untouched
+T08-11,Shift 11 - Sat AM,2026-12-26,08:00,12:00,Ops Team,TRUE,Keep untouched
+T08-12,Shift 12 - Sat PM,2026-12-26,12:00,16:00,Ops Team,TRUE,Keep untouched
+T08-13,Draft Shift - Sun AM,2026-12-27,08:00,12:00,Ops Team,FALSE,Must stay excluded from Calendar
+T08-14,Draft Shift - Sun PM,2026-12-27,12:00,16:00,Ops Team,FALSE,Must stay excluded from Calendar

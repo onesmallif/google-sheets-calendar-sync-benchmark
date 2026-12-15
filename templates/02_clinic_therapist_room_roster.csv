@@ -1,0 +1,5 @@
+Title,Start Date,Start Time,End Time,Calendar,Room,Color,Published,Notes
+Morning PT Clinic - Knee Rehab,2026-12-21,08:30,"=C2+TIME(3,30,0)",Dr. Lin,Suite 1,Sage,TRUE,Outpatient morning block
+Occupational Therapy - Pediatrics,2026-12-21,09:00,"=C3+TIME(3,0,0)",Dr. Patel,Suite 2,Blueberry,TRUE,Sensory gym reserved
+Afternoon PT Clinic - Spine,2026-12-21,13:00,"=C4+TIME(4,0,0)",Ms. Rivera,Suite 1,Sage,TRUE,Room handoff from Dr. Lin at 12:00
+On-Call Coverage (Backup),2026-12-21,17:00,"=C5+TIME(2,0,0)",Mr. Kim,Suite 3,Tangerine,FALSE,Unpublished draft shift

@@ -1,0 +1,5 @@
+Title,Start Date,Start Time,End Time,Calendar,Room,Repeat,Meet,Published,Notes
+Piano 1:1 - Maya Chen,2026-12-21,09:00,"=C2+TIME(1,0,0)",Ms. Lin,Room 302,"RRULE:FREQ=WEEKLY;COUNT=10",Yes,TRUE,Beginner recital prep
+Violin Level 2 - Liam Park,2026-12-21,10:00,"=C3+TIME(1,0,0)",Mr. Chen,Room 302,"RRULE:FREQ=WEEKLY;COUNT=10",Yes,TRUE,Adjacent slot in Room 302
+Guitar Group - Teens,2026-12-21,11:30,"=C4+TIME(1,30,0)",Mr. Okafor,Studio A,"RRULE:FREQ=WEEKLY;INTERVAL=2;COUNT=6",No,TRUE,Bring acoustic guitars
+Voice Coaching - Trial,2026-12-21,14:00,"=C5+TIME(0,45,0)",Ms. Rivera,Room 305,,Yes,FALSE,Draft row - stays off calendar until TRUE

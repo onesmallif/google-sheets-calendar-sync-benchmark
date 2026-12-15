@@ -1,68 +1,90 @@
-# Google Sheets ↔ Google Calendar Sync Benchmark (8 Reproducible Scenarios)
+# Google Sheets ↔ Google Calendar Sync — Open Test Specification & Fixture Collection
 
-> **Transparency Disclosure**: This open-source benchmark suite is maintained by [OneSmallIf Software LLC](https://onesmallif.com/), the makers of [SyncFlow](https://syncflow.onesmallif.com/). Every third-party capability cell below is anchored strictly to **publicly verifiable documentation, Marketplace listings, pricing pages, or public GitHub issues** as of **December 2026**. Vendors and community contributors are welcome to submit pull requests with reproducible evidence to update any row.
-
-## Short Answer: Why Naive Sheets-to-Calendar Sync Breaks in Production
-
-Basic one-way copy scripts (`CalendarApp.createEvent`) work once, then fail on real team schedules across **8 deterministic edge cases**:
-
-1. **Row Sorting & Re-runs** → duplicate events when tools bind by row index or `title + time` instead of persistent Event IDs + row UIDs.
-2. **Formula Overwrites** → two-way writebacks replace `=C2+TIME(1,0,0)` or `QUERY()` cells with static strings and break `COUNT`/chart date serials.
-3. **1 Master Sheet → 10–50 Calendars** → rigid 1-tab-to-1-calendar bindings force ops managers to duplicate 20–50 tabs for staff, teachers, or rooms.
-4. **Dual-Dimension Double-Booking** → checking neither target calendar busy blocks NOR cross-calendar room/resource overlaps lets two classes book Room 302 at the same time.
-5. **Cross-Timezone & DST Fold Drift** → mixed `Europe/Berlin` and `America/New_York` rows or EU `DD/MM/YYYY` vs US `MM/DD/YYYY` formats shift events by 1–6 hours.
-6. **Accidental Guest Invite Blasts** → unmapped client/staff email columns trigger hundreds of Google Calendar notification emails unless `sendUpdates: "none"` and server-side field masks are enforced.
-7. **Recurring Rules (`RRULE`) & Single-Instance Edits** → CSV imports drop recurrence completely; naive syncs overwrite rescheduled single instances or `EXDATE` cancellations.
-8. **No Transactional Rollback** → a bad paste or wrong column mapping corrupts live calendars with no 1-click Undo or bulk-delete circuit breaker.
+> **Project Status**: `Spec v0.2` (Open Test Specification + Deterministic Fixtures + Vendor-Documented Baseline).  
+> **Important Note on Results**: This repository currently publishes **reproducible test fixtures, an evaluation rubric, and a vendor-documented capability baseline** (all dated **2026-12-15**). Live end-to-end test execution artifacts per tool are marked `PENDING_EVIDENCE` until reproducible before/after recordings and API dumps are contributed under `results/`.
+>
+> **Maintainer Disclosure**: Maintained by [OneSmallIf Software LLC](https://onesmallif.com/) (YouTube: [@OneSmallIfSoftware](https://www.youtube.com/@OneSmallIfSoftware)), creators of [SyncFlow](https://syncflow.onesmallif.com/). Because we build one of the tools in this category, **every capability cell uses explicit evidence tags** (`VENDOR-DOCUMENTED`, `TESTED`, `UNKNOWN`, `UNSUPPORTED`) and third-party PRs with reproducible evidence are welcome to correct or add any tool.
 
 ---
 
-## Publicly Verifiable Capability & Tradeoff Matrix (Verified 2026-12-15)
+## 1. Eight Reproducible Edge-Case Scenarios (`/scenarios`)
 
-| Tool / Approach (Verified 2026-12-15) | 1 Master Sheet → 10–50 Calendars | 2D Double-Booking Guard (Busy + Room) | Sync Preview + 1-Click Undo | Formula Protection | Silent Default (`sendUpdates: none`) | OAuth Scope Footprint | Public Pricing Anchor (Verified 2026-12-15) |
-|---|---|---|---|---|---|---|---|
-| **SyncFlow (V2)** | **Yes** (up to 50 calendars per Sheet on Team; zero per-seat fees) | **Yes** (scans target calendar busy events + cross-calendar room column) | **Yes** (mandatory Sync Preview + 24h 1-Click Undo up to 2,000 entries + bulk-delete protection) | **Yes** (`formulaValue` check + preserves native date serials) | **Yes** (`sendUpdates: "none"` default + server-side field mask) | Minimal per-file `drive.file` + `calendar.events` + `calendar.calendarlist.readonly` (Zero-CASA) | Free `$0` (1 cal / 100 synced events / manual 2-way + Undo); Pro `$7/mo` (`$59/yr`); Team `$39/mo` (`$390/yr`, up to 50 cals) ([pricing](https://syncflow.onesmallif.com/#pricing)) |
-| **Sheets2GCal** | Primarily 1-tab-to-1-calendar binding ([GWM listing](https://workspace.google.com/marketplace/app/sheets2gcal/137564231775), [GitHub #111](https://github.com/GCalToolkit/Sheets2GCal/issues)) | Not documented on GWM listing or pricing page | No transactional 1-click Undo documented; listing advises keeping backups | Public formula/QUERY edge cases tracked in [GitHub #126](https://github.com/GCalToolkit/Sheets2GCal/issues) & [#75](https://github.com/GCalTools/Sheets2GCal/issues/75) | Configurable; external account unlocks higher free tier | Broad all-spreadsheets access per GWM listing | Free (with daily caps); Personal `€5/mo` (`€48/yr`); GSuite Individual `€59/yr`; Domain `€299/yr` ([pricing](https://www.sheets2gcal.com/)) |
-| **Sheet.Cal** | Designed around connecting one selected calendar per sheet ([GWM listing](https://workspace.google.com/marketplace/app/sheetcal_2way_sheets_to_calendar_sync/651641326432)) | Not documented on GWM listing or website | Safety Net Preview + Audit Log | Supported | Guests/Meet on paid tiers | Calendar & contacts scopes per GWM listing | Free (`±30-day` window, 2 recurring/mo); Pro `$3.99/mo` yearly; Org `$29.99/mo` yearly / up to 30 users ([pricing](https://www.sheetcal.com/)) |
-| **AddonNordic Sheets to Calendar** | Per-row calendar routing on paid tiers ([GWM listing](https://workspace.google.com/marketplace/app/sheets_to_calendar_%E2%80%93_twoway_google_calen/251521447121)) | Not documented on GWM listing | Preview + Undo | Formula protection | Configurable; 1-hour minimum auto-sync | Per-file scope | Free (100 changes/mo); Pro `€5/mo` (`€48/yr`); Team `€15/mo` (up to 10 users) |
-| **Calendupe** | Single-calendar focus per GWM listing ([GWM listing](https://workspace.google.com/marketplace/app/calendupe_sheets_to_calendar_no_double_e/654056696266)) | Explicitly states it does **not** check free/busy and cannot prevent double bookings ([compare page](https://calendupe.com/compare/sheets2gcal-alternative)) | Preview + Undo last sync | Supported | 1-hour minimum auto-sync; expands recurring into 1 row/occurrence | Per-file scope | Free during launch; paid tiers TBD ([pricing](https://calendupe.com/pricing.html)) |
-| **Zapier** | Requires configuring separate multi-step Zaps per target calendar ([Zapier docs](https://zapier.com/blog/zapier-pricing/)) | No native Sheets↔Calendar collision guard | Immediate trigger-based execution (no batch Sync Preview or Undo) | Standard cell-update actions write values directly unless guarded | Requires explicit filter/loop-prevention setup for bidirectional flows | Standard Google Sheets & Calendar OAuth | Free (100 tasks/mo); Pro `$19.99/mo` annual (750 tasks); Team `$69/mo` annual ([pricing blog](https://zapier.com/blog/zapier-pricing/)) |
-| **Unito** | Flow-based calendar pairing; adds `UnitoID` columns ([integration page](https://unito.io/integrations/google-calendar-google-sheets/)) | Not documented on integration page | Syncs continuously without a calendar batch Undo stack | Partial | 5–15 min refresh | Standard OAuth | Basic `$65–$139/mo` (750–2,000 items counted 2×); Pro `$299–$769/mo` ([G2](https://www.g2.com/compare/unito-vs-zapier)) |
-| **DIY Google Apps Script** | Custom code required; subject to 6-min execution ceiling & burst limits ([Google Quotas](https://developers.google.com/apps-script/guides/services/quotas)) | Must code custom FreeBusy + room index | Must build custom preview & rollback | Must explicitly inspect `getFormulas()` | Must configure guest notification options explicitly | Script owner permissions | `$0` license cost + custom engineering maintenance |
+Every fixture is validated by [`scripts/validate_fixtures.py`](scripts/validate_fixtures.py) (explicit runtime checks, immune to `python3 -O`, verified against negative mutation tests in [`scripts/test_validator.py`](scripts/test_validator.py)).
 
----
-
-## Honest Boundary: When NOT to Use Any Google Sheets Add-on
-
-Do **not** force Google Sheets + Calendar sync if you operate:
-- **Hourly retail / restaurant / hospitality shifts** needing mobile GPS punch-clocks, legal meal-break compliance, tip pooling, employee self-service shift swaps, or direct Gusto/QuickBooks payroll push → use **Deputy**, **Homebase**, **When I Work**, or **7shifts**.
-- **One-time static imports or quick offline checks** (<50 events that will never be edited again) → Google Calendar's built-in CSV import or free zero-upload browser tools running under `CSP: connect-src 'none'` ([ICS Splitter & CSV Converter](https://tools.onesmallif.com/ics-splitter-converter), [CSV to ICS RRULE Converter](https://tools.onesmallif.com/csv-to-ics-converter), or [Schedule Conflict Checker](https://tools.onesmallif.com/schedule-conflict-checker)) are sufficient.
-
----
-
-## The 8 Reproducible Test Scenarios (`/scenarios`)
-
-| # | Fixture File | Edge Case Verified | Pass Criteria |
+| # | Fixture File(s) | Scenario Tested | Verification Oracle (See `docs/EVALUATION_RUBRIC.md`) |
 |---|---|---|---|
-| 01 | `scenarios/01_row_sort_dedup.csv` | Sorting rows by date/owner + inserting new row mid-sheet | `0` duplicate calendar events; existing Event IDs updated in place |
-| 02 | `scenarios/02_formula_writeback_preservation.csv` | Calendar title/location edit written back to Sheet with `=C2+TIME(1,0,0)` & `COUNTIF` | `formulaValue` untouched; numeric date serial untouched |
-| 03 | `scenarios/03_1sheet_to_50_calendars_routing.csv` | Single master roster routing across multiple staff/room target calendars + reassigning a row | Atomic move from Calendar A to Calendar B with `0` orphan duplicates |
-| 04 | `scenarios/04_2d_staff_plus_room_collision.csv` | Two different teachers booked into `Room 302` at overlapping times + existing busy event | Pre-sync collision alert flags BOTH calendar busy clash AND cross-calendar room overlap |
-| 05 | `scenarios/05_dst_fold_berlin_ny_tz.csv` | Mixed `Europe/Berlin` + `America/New_York` + `Eastern Standard Time` alias + EU `DD/MM/YYYY` across DST fold | Exact IANA offset preserved; `0` 1-hour or 6-hour drift |
-| 06 | `scenarios/06_silent_sendupdates_none_email_col.csv` | Sheet contains `Client_Email` / `Parent_Email` column that is **not** mapped to Attendees | `0` outbound Google Calendar invitation emails sent (`sendUpdates: "none"`) |
-| 07 | `scenarios/07_recurring_rrule_and_exdate.csv` | Weekly/Biweekly `RRULE` + `COUNT`/`UNTIL` + single rescheduled exception | Native recurring series created; modified single occurrence preserved |
-| 08 | `scenarios/08_24h_undo_recovery.csv` | Accidental bulk time shift + unwanted row deletion | Bulk-delete protection prompts before mass delete; 1-Click Undo restores prior calendar state cleanly |
+| **01** | `scenarios/01_row_sort_dedup.csv` | Row sorting by `Owner` / `Start Date`, mid-sheet row insertion, and title rename on Run 2 | `0` duplicate events; each `Stable_Test_ID` maps 1:1 to its original Calendar Event ID |
+| **02** | `scenarios/02_formula_writeback_preservation.csv` | Two-way Calendar → Sheet writeback when Sheet contains `=C2+TIME(...)`, `=TEXT(...)`, `=COUNTIF(...)`, and `=COUNTA(...)` | All formula cells remain formulas (`userEnteredValue.formulaValue` intact); unmodified date serials remain numeric |
+| **03** | `scenarios/03_1sheet_to_50_calendars_routing.csv` (+ `scripts/generate_50_calendar_stress.py`) | Dynamic column routing from 1 master Sheet to 10 distinct calendars (and 50-calendar stress generator) + reassigning a row to another calendar | Row reassignment moves event cleanly from Calendar A to Calendar B with `0` orphaned copies |
+| **04** | `scenarios/04_2d_staff_plus_room_collision.csv` + `scenarios/04_preexisting_calendar_busy_seed.csv` | Dual-dimension conflict check against **pre-existing** Calendar busy events AND cross-calendar Room overlaps (`Room 302`), plus adjacent boundary (`10:30`) | Flags both pre-existing busy overlap and cross-calendar `Room 302` overlap; allows adjacent `10:30` slot without false positive |
+| **05** | `scenarios/05_dst_fold_berlin_ny_tz.csv` | Explicit UTC offsets on `Europe/Berlin` fall-back fold (`2026-10-25 02:30+02:00` vs `+01:00`), `America/New_York` fall-back fold (`2026-11-01 01:30-04:00` vs `-05:00`), and Windows alias (`Eastern Standard Time` → `America/New_York`) | Created UTC instants match `Expected_UTC_Start` column exactly (`0` 1-hour or 6-hour drift) |
+| **06** | `scenarios/06_silent_sendupdates_none_email_col.csv` | Unmapped email column present in Sheet + Calendar API `sendUpdates` / `attendees` payload inspection | `0` emails delivered to substituted test inbox; `events.get` confirms unmapped address absent from `attendees` |
+| **07** | `scenarios/07_recurring_rrule_and_exdate.csv` | Quoted RFC 5545 `RRULE` (`BYDAY=MO,TU,WE,TH,FR;UNTIL=...`, `INTERVAL=2;COUNT=6`) + explicit `EXDATE` exclusion + single rescheduled instance | Valid recurring series created; `EXDATE` instance skipped; rescheduled instance preserved across re-sync |
+| **08** | `scenarios/08_24h_undo_recovery.csv` | 12 published rows + 2 unpublished drafts (`Published=FALSE`); mass deletion of 6/12 rows (50%) + Undo rollback + concurrent manual edit test | Drafts never sync; bulk delete triggers safety gate; Undo restores deleted events without overwriting concurrent manual edits |
 
-## Quick Local Fixture Validation
+---
 
-Verify all 8 CSV fixtures locally (Python 3.8+, zero external dependencies):
+## 2. Vendor-Documented Capability Baseline (Checked 2026-12-15; Live Execution Runs Pending)
+
+> **Evidence Status Legend**:
+> - `VENDOR-DOCUMENTED`: Explicitly stated on the vendor's public Marketplace listing, official docs, or comparison page as of **2026-12-15** (not yet independently verified via recorded benchmark run in this repo).
+> - `UNSUPPORTED (VENDOR-STATED)`: Vendor explicitly states the capability is not supported on their own public page.
+> - `UNKNOWN`: Not documented in checked public sources; PRs with official doc links or reproducible runs welcome.
+
+| Tool / Approach (Baseline Checked 2026-12-15) | Multi-Calendar Routing from 1 Sheet | Pre-Sync Double-Booking Check (Busy + Cross-Cal Room) | Batch Preview & 1-Click Undo | Formula Preservation on Writeback | Guest Notification Default (`sendUpdates`) | OAuth Scope Notes (Per Public Listing / Docs) |
+|---|---|---|---|---|---|---|
+| **SyncFlow (V2)** *(Maintainer)* | `VENDOR-DOCUMENTED`: Up to 50 target calendars via Calendar/Owner column on Team ([docs](https://syncflow.onesmallif.com/)) | `VENDOR-DOCUMENTED`: Scans target calendar busy events + cross-cal Room column; see caveats in §3 | `VENDOR-DOCUMENTED`: Mandatory Sync Preview + 24h Undo (up to 2,000 entries) + bulk-delete protection | `VENDOR-DOCUMENTED`: Inspects `formulaValue` before writeback; preserves unchanged date serials | `VENDOR-DOCUMENTED`: Defaults to `sendUpdates: "none"` + server-side `fields` mask when Attendees unmapped | `drive.file` (selected Sheet only), `calendar.events` (read/write across accessible calendars per [Google API docs](https://developers.google.com/workspace/calendar/api/auth)), `calendar.calendarlist.readonly` |
+| **Sheets2GCal** | `VENDOR-DOCUMENTED`: Centered on 1-sheet-to-1-calendar binding ([GWM listing](https://workspace.google.com/marketplace/app/sheets2gcal/137564231775)) | `UNKNOWN` (not documented on GWM listing) | `UNKNOWN` (listing recommends keeping backups) | `VENDOR-DOCUMENTED` on [GWM listing](https://workspace.google.com/marketplace/app/sheets2gcal/137564231775); public edge-case issues tracked in [GitHub #126](https://github.com/GCalToolkit/Sheets2GCal/issues) (`QUERY` overwrite) & [#75](https://github.com/GCalTools/Sheets2GCal/issues/75) (ID/duplicate) & [#111](https://github.com/GCalToolkit/Sheets2GCal/issues) (1h TZ shift) | `VENDOR-DOCUMENTED`: Configurable guest invite controls | Requests broad all-spreadsheets access per GWM listing |
+| **Sheet.Cal** | `VENDOR-DOCUMENTED`: Connects one selected calendar per sheet ([GWM listing](https://workspace.google.com/marketplace/app/sheetcal_2way_sheets_to_calendar_sync/651641326432)) | `UNKNOWN` (not documented on GWM listing or website) | `VENDOR-DOCUMENTED`: Safety Net Preview + Audit Log | `VENDOR-DOCUMENTED` | `VENDOR-DOCUMENTED`: Guest invites available on paid tiers | Requests calendar & contacts scopes per GWM listing |
+| **AddonNordic Sheets to Calendar** | `VENDOR-DOCUMENTED`: Per-row calendar routing on paid tiers ([GWM listing](https://workspace.google.com/marketplace/app/sheets_to_calendar_%E2%80%93_twoway_google_calen/251521447121)) | `UNKNOWN` (not documented on GWM listing) | `VENDOR-DOCUMENTED`: Preview + Undo | `VENDOR-DOCUMENTED`: Formula protection | `UNKNOWN` | Per-file spreadsheet scope per GWM listing |
+| **Calendupe** | `UNKNOWN` (single-calendar focus on [GWM listing](https://workspace.google.com/marketplace/app/calendupe_sheets_to_calendar_no_double_e/654056696266)) | `UNSUPPORTED (VENDOR-STATED)`: Explicitly states it does not check free/busy and cannot prevent double bookings ([compare page](https://calendupe.com/compare/sheets2gcal-alternative)) | `VENDOR-DOCUMENTED`: Preview + Undo last sync | `VENDOR-DOCUMENTED` | `UNKNOWN` | Per-file spreadsheet scope per GWM listing |
+| **Zapier** | `VENDOR-DOCUMENTED`: Supports dynamic calendar ID fields in Google Calendar actions ([Zapier Community](https://community.zapier.com/how-do-i-3/how-do-i-incorporate-resources-in-the-create-detailed-event-in-google-calendar-action-23209)) | `UNKNOWN` (no built-in cross-calendar room collision engine; requires custom Lookup/Filter steps) | `UNSUPPORTED (VENDOR-STATED)`: Trigger-based live execution without batch dry-run preview or batch Undo | `UNKNOWN` (standard Update Row actions write cell values directly unless guarded) | `VENDOR-DOCUMENTED`: Configurable per Zap action; requires explicit loop guards for bidirectional Zaps | Standard Google Sheets & Google Calendar OAuth |
+| **Unito** | `VENDOR-DOCUMENTED`: Flow-based pairing between Sheets & Calendar ([integration page](https://unito.io/integrations/google-calendar-google-sheets/)) | `UNKNOWN` (not documented on integration page) | `UNKNOWN` (continuous sync; no batch calendar Undo documented) | `UNKNOWN` | `UNKNOWN` | Standard OAuth |
+| **DIY Google Apps Script** | `VENDOR-DOCUMENTED`: Custom code; subject to 6-min execution limit & burst quotas ([Google Quotas](https://developers.google.com/apps-script/guides/services/quotas)) | Custom code required | Custom code required | Custom code required (`getFormulas()`) | Custom code required (`sendInvites` / `sendUpdates`) | Script owner permissions |
+
+---
+
+## 3. Known Limitations & Engineering Disclosures (SyncFlow — Maintainer Disclosure)
+
+To apply the same scrutiny to our own product as to every competitor, SyncFlow's current V2 (`HEAD 5a25bcc`, checked **2026-12-15**) has the following documented boundaries and operational caps:
+
+1. **Collision Scan Caps (Fail-Closed)**:
+   - Maximum scan window: **365 days**.
+   - Recurring expansion cap during collision projection: **52 occurrences per rule**, up to **25,000 projected slots** and **20,000 existing calendar busy events**. If a target calendar exceeds these caps, SyncFlow halts with a `collision_scan_cap_exceeded` alert rather than silently passing unchecked slots.
+2. **24-Hour Undo Boundaries**:
+   - Single rollback snapshot cap: **2,000 entries** / **~1.2 MB**; snapshots auto-expire after **24 hours** (Durable Object TTL) or upon a newer mutating sync.
+   - Concurrent edits: Undo uses Google Calendar `If-Match` ETag checks; if someone manually edited an event in Google Calendar after the sync, Google returns `412` and SyncFlow skips that event rather than overwriting their manual edit. Non-SyncFlow events and Sheet formulas are never modified.
+3. **Google Meet Generation Caveat**:
+   - Uses `conferenceDataVersion=1` (`hangoutsMeet`). Works on personal Gmail and Workspace accounts, **unless** a Google Workspace admin has disabled Google Meet at the organizational policy level—in which case the Google Calendar API returns an error for Meet creation.
+4. **Google API `sendUpdates: "none"` Tradeoff**:
+   - Per [Google Calendar API `events.insert` documentation](https://developers.google.com/workspace/calendar/api/v3/reference/events/insert), `sendUpdates=none` suppresses notification emails, which Google notes can leave external (non-Google) invitees out of sync if you *do* map Attendees. SyncFlow defaults to `sendUpdates: "none"` for internal/silent rosters and leaves Attendees unmapped unless explicitly configured.
+5. **OAuth Scope Reality**:
+   - While `drive.file` restricts Sheets access strictly to spreadsheets you explicitly pick, Google's `calendar.events` scope grants event-level read/write access across calendars accessible to the authorizing account (per [Google Calendar API scopes](https://developers.google.com/workspace/calendar/api/auth)); SyncFlow restricts writes in application logic to selected target calendars and SyncFlow-managed events.
+6. **When Not to Use Any Google Sheets Sync Add-on**:
+   - Hourly retail/restaurant shift operations requiring mobile GPS punch-clocks, legal break compliance, tip pooling, or payroll exports should use dedicated workforce management platforms (e.g., Deputy, Homebase, When I Work, or 7shifts).
+
+---
+
+## 4. Quick Local Verification & Buyer-Ready Templates
+
+Run the strict fixture validator (both normal and optimized `-O` mode) plus negative mutation tests (Python 3.8+, zero external dependencies):
 
 ```bash
 python3 scripts/validate_fixtures.py
+python3 -O scripts/validate_fixtures.py
+python3 scripts/test_validator.py
 ```
 
-See [docs/EVALUATION_RUBRIC.md](docs/EVALUATION_RUBRIC.md) for the step-by-step protocol to run these 8 scenarios against any add-on or custom Apps Script and submit a reproducible PR.
+Generate a 50-calendar stress-test CSV locally:
+
+```bash
+python3 scripts/generate_50_calendar_stress.py --out /tmp/stress_50_calendars.csv
+```
+
+- **Evaluation Protocol & PR Submission Rules**: See [docs/EVALUATION_RUBRIC.md](docs/EVALUATION_RUBRIC.md).
+- **Dated Pricing & Reference Appendix**: See [docs/PRICING_AND_LINKS_APPENDIX.md](docs/PRICING_AND_LINKS_APPENDIX.md).
+- **Ready-to-Use Roster CSV Templates** (Tutoring/Studio, Outpatient Clinic, Multi-TZ Agency/Field): See [templates/README.md](templates/README.md).
 
 ---
 
-*Google Sheets™, Google Calendar™, Google Meet™, Google Drive™, and Google Workspace™ are trademarks of Google LLC. All other product names, logos, and trademarks mentioned in this benchmark (including Sheets2GCal, Sheet.Cal, AddonNordic, Calendupe, Zapier, Unito, Deputy, Homebase, When I Work, and 7shifts) are the property of their respective owners and are used strictly for factual interoperability and comparison reference.*
+*Google Sheets™, Google Calendar™, Google Meet™, Google Drive™, and Google Workspace™ are trademarks of Google LLC. All other product names and trademarks mentioned in this specification (including Sheets2GCal, Sheet.Cal, AddonNordic, Calendupe, Zapier, Unito, Deputy, Homebase, When I Work, and 7shifts) are the property of their respective owners and are used strictly for factual interoperability reference.*

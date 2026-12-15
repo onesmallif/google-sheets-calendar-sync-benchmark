@@ -1,0 +1,5 @@
+Title,Start Date,Start Time,End Time,Calendar,Time Zone,Location,Meet,Published,Notes
+EU Client Sprint Kickoff,2026-12-22,10:00,"=C2+TIME(1,0,0)",Team EU,Europe/Berlin,Berlin HQ / Online,Yes,TRUE,Preserves Europe/Berlin DST
+US Partner Design Review,2026-12-22,09:00,"=C3+TIME(1,0,0)",Team US,America/New_York,Online,Yes,TRUE,Zero 6-hour timezone drift
+Field Install - Site North,2026-12-22,13:00,"=C4+TIME(2,30,0)",Crew Alpha,America/Chicago,440 N Wells St,No,TRUE,Check truck kit #2
+APAC Support Handoff,2026-12-23,18:00,"=C5+TIME(0,45,0)",Team APAC,Asia/Tokyo,Online,Yes,TRUE,Daily handoff

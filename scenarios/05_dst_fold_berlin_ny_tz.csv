@@ -1,5 +1,7 @@
-Title,Start Date,Start Time,End Time,Time Zone,Date_Format_Note
-Berlin Keynote Prep,25/10/2026,02:30,03:30,Europe/Berlin,EU DST fall-back ambiguous fold (UTC+02:00 vs UTC+01:00)
-US Partner Kickoff,25/10/2026,09:00,10:00,America/New_York,Cross-timezone row inside Berlin-locale Sheet
-Outlook Alias Row,26/10/2026,11:00,12:00,Eastern Standard Time,Windows timezone alias compatibility test
-Tokyo Ops Sync,26/10/2026,18:00,19:00,Asia/Tokyo,No-DST IANA timezone check
+Title,Start Date,Start Time,End Time,Time Zone,Expected_UTC_Start,Date_Format_Note
+Berlin Fold First 02:30 (CEST),25/10/2026,02:30+02:00,03:30+02:00,Europe/Berlin,2026-10-25T00:30:00Z,Explicit CEST (+02:00) half of EU DST fall-back fold
+Berlin Fold Second 02:30 (CET),25/10/2026,02:30+01:00,03:30+01:00,Europe/Berlin,2026-10-25T01:30:00Z,Explicit CET (+01:00) half of EU DST fall-back fold
+New York Fold First 01:30 (EDT),01/11/2026,01:30-04:00,02:30-04:00,America/New_York,2026-11-01T05:30:00Z,Explicit EDT (-04:00) half of US DST fall-back fold
+New York Fold Second 01:30 (EST),01/11/2026,01:30-05:00,02:30-05:00,America/New_York,2026-11-01T06:30:00Z,Explicit EST (-05:00) half of US DST fall-back fold
+Outlook Alias Row,26/10/2026,11:00-04:00,12:00-04:00,Eastern Standard Time,2026-10-26T15:00:00Z,Windows alias mapped to America/New_York (EDT on 2026-10-26)
+Tokyo Ops Sync,26/10/2026,18:00+09:00,19:00+09:00,Asia/Tokyo,2026-10-26T09:00:00Z,No-DST IANA timezone check
