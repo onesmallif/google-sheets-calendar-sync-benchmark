@@ -4,7 +4,7 @@
 
 | Tool | Public Pricing Snapshot (Checked 2026-12-15) | Public Source URL |
 |---|---|---|
-| **SyncFlow (V2)** *(Maintainer)* | Free `$0` (1 calendar, 100 synced events, manual 2-way + 24h Undo); Pro `$7/mo` (`$59/yr`); Team `$39/mo` (`$390/yr`, up to 50 calendars, flat per organizer) | https://syncflow.onesmallif.com/#pricing |
+| **SyncFlow (V2)** *(Maintainer, updated 2026-12-24)* | Free `$0` (1 calendar, 100 synced events, manual 2-way + 24h Undo); Pro `$7/mo` (`$59/yr`, 10 tabs, 5,000 events); Team `$39/mo` (`$299/yr`, 36% annual savings, up to 50 calendars, flat per organizer) | https://syncflow.onesmallif.com/#pricing |
 | **Sheets2GCal** | Free (with daily caps); Personal `€5/mo` (`€48/yr`); GSuite Individual `€59/yr`; Domain `€299/yr` | https://www.sheets2gcal.com/ |
 | **Sheet.Cal** | Free (`±30-day` window, 2 recurring/mo); Pro `$3.99/mo` billed yearly (`$47.88/yr`); Org `$29.99/mo` billed yearly (`$359.88/yr`, up to 30 users) | https://www.sheetcal.com/ |
 | **AddonNordic Sheets to Calendar** | Free (100 changes/mo); Pro `€5/mo` (`€48/yr`); Team `€15/mo` (up to 10 users) | https://workspace.google.com/marketplace/app/sheets_to_calendar_%E2%80%93_twoway_google_calen/251521447121 |
